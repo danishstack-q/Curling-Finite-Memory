@@ -19,7 +19,7 @@
 \maketitle
 
 \begin{abstract}
-The curling number of a finite word is the largest $k$ such that the word ends with $k$ consecutive copies of a nonempty block. Starting from a finite seed of positive integers, one appends the curling number of the current word again and again. We show that if a seed of length $n$ never produces a $1$, then at most $3n^2+n$ of the appended terms need any part of the seed. All later terms are determined by what was appended after it. The proof has been checked in Lean~4 and, independently, in Rocq.
+The curling number of a finite word is the largest $k$ such that the word ends with $k$ consecutive copies of a nonempty block. Starting from a finite seed of positive integers, one appends the curling number of the current word again and again. We show that if a seed of length $n$ never produces a $1$, then at most $3n^2+n$ of the appended terms need any part of the seed. All later terms are determined by what was appended after it. The proof has been checked in Lean~4 and in Rocq; the Rocq version is a port of the Lean proof, not an independently developed one.
 \end{abstract}
 
 \section{Introduction}
@@ -43,6 +43,8 @@ For every cut $k \ge n$ there is an $E$ such that $a_e = \cn(a_k \cdots a_{e-1})
 So from some point on, the sequence has forgotten everything before the cut. The theorem bounds the \emph{number} of positions that depend on the cut. It gives no bound on how far out the last of them lies.
 
 For seeds over $\{2,3\}$ the finiteness statement was proved in \cite{M}. The present argument allows all positive integers and gives an explicit count.
+
+Related results of Hughes \cite{H} include that a sequence which never produces a $1$ ends arbitrarily late in $2,2,2,3,2,2,2,3,2$. In particular $2$s recur; Lemma~\ref{lem:two} below adds that every $n$ consecutive positions contain one. The monotonicity of shortest cube periods used to prove Lemma~\ref{lem:cubefree} appears there, as does a bound on the letters inside late powers close to the one in Lemma~\ref{lem:high}. Theorem~4.1 of \cite{H}, on the agreement of runs of large letters, which its author notes is derivable from \cite{vdB}, contains the equality in Lemma~\ref{lem:block}. Theorem~5.1 of \cite{H} shows that at a first cube of record period, a sufficiently early $1$ in the sequence started from the cube alone forces a $1$ in the original sequence. We did not find in \cite{H} a bound on the number of positions that depend on the seed or on a cut.
 
 \section{Notation and two facts about squares}
 
@@ -188,7 +190,7 @@ positions, and for $k = n$ this is $3n^2+n$. \qed
 
 \section{Formal verification}
 
-Theorem~\ref{thm:main} is checked twice, in Lean~4 (version 4.36.0, core library only) and in the Rocq Prover 9.1.0 (standard library only). In both developments the statement is \texttt{countReachBacks}. The Lean proof uses the standard axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. The Rocq proof uses no axioms. Neither contains an admitted step. The corollary follows from the theorem because a set with a bounded number of elements is finite.
+Theorem~\ref{thm:main} is checked in Lean~4 (version 4.36.0, core library only) and in the Rocq Prover 9.1.0 (standard library only). The Rocq version is a port of the Lean proof, not an independently developed proof. In both developments the statement is \texttt{countReachBacks}. The Lean proof uses the standard axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. The Rocq proof uses no axioms. Neither contains an admitted step. The corollary follows from the theorem because a set with a bounded number of elements is finite.
 
 \section*{Acknowledgements}
 
@@ -218,5 +220,11 @@ D.~Mukhi,
 \emph{Curling sequences over $\{2,3\}$ forget their start},
 preprint, 2026,
 \href{https://doi.org/10.5281/zenodo.25343428}{doi:10.5281/zenodo.25343428}.
+
+\bibitem{H}
+T.~B.~Hughes,
+\emph{Curling Number Conjecture: partial results on seed families, recurrent words and power bounds},
+preprint, version~3, 2026,
+\href{https://doi.org/10.5281/zenodo.25109017}{doi:10.5281/zenodo.25109017}.
 \end{thebibliography}
 \end{document}

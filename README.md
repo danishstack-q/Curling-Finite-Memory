@@ -8,7 +8,8 @@ need the seed. The Curling Number Conjecture itself remains open.
 - `lean/`: Lean 4.36.0, core library only
 - `rocq/`: Rocq 9.1.0, standard library only
 
-In both developments the theorem is `countReachBacks`.
+In both developments the theorem is `countReachBacks`. The Rocq version is a port
+of the Lean proof, not an independently developed proof.
 
 ## Checking the proofs
 
