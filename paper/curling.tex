@@ -1,0 +1,222 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parskip}{0.5em}
+\setlength{\parindent}{0pt}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\newcommand{\cn}{\operatorname{cn}}
+
+\title{Curling sequences forget their start}
+\author{Danish Mukhi\\University of Georgia}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The curling number of a finite word is the largest $k$ such that the word ends with $k$ consecutive copies of a nonempty block. Starting from a finite seed of positive integers, one appends the curling number of the current word again and again. We show that if a seed of length $n$ never produces a $1$, then at most $3n^2+n$ of the appended terms need any part of the seed. All later terms are determined by what was appended after it. The proof has been checked in Lean~4 and, independently, in Rocq.
+\end{abstract}
+
+\section{Introduction}
+
+For a finite word $w$, let $\cn(w)$ be the largest $k$ such that $w = XY^k$ for some word $X$ and some nonempty word $Y$. Given a seed $a_0 a_1 \cdots a_{n-1}$ of positive integers, with $n \ge 1$, define
+\[
+a_m = \cn(a_0 a_1 \cdots a_{m-1}) \qquad (m \ge n).
+\]
+The Curling Number Conjecture states that every seed eventually produces a term equal to $1$ \cite{vdB,CS,CLSW}. It is open.
+
+This note concerns a hypothetical counterexample, that is, a sequence with $a_m \ne 1$ for all $m \ge n$. Fix a \emph{cut} $k \ge n$. We say that a position $e \ge k$ \emph{depends on the cut} if no block $Y$ satisfies both of the following: $Y^{a_e}$ is a suffix of $a_0 \cdots a_{e-1}$, and it lies entirely in $a_k \cdots a_{e-1}$. At every other position the term $a_e$ is the curling number of $a_k \cdots a_{e-1}$.
+
+\begin{theorem}\label{thm:main}
+Suppose the sequence never produces a $1$, and let $k \ge n$. Then at most $(2k+n+1)k$ positions depend on the cut $k$. In particular, at most $3n^2+n$ positions depend on the seed.
+\end{theorem}
+
+\begin{corollary}
+For every cut $k \ge n$ there is an $E$ such that $a_e = \cn(a_k \cdots a_{e-1})$ for all $e \ge E$.
+\end{corollary}
+
+So from some point on, the sequence has forgotten everything before the cut. The theorem bounds the \emph{number} of positions that depend on the cut. It gives no bound on how far out the last of them lies.
+
+For seeds over $\{2,3\}$ the finiteness statement was proved in \cite{M}. The present argument allows all positive integers and gives an explicit count.
+
+\section{Notation and two facts about squares}
+
+Positions start at $0$. We say that a \emph{$j$-th power of period $p$ ends at $e$} if $p \ge 1$, $jp \le e$, and $a_i = a_{i+p}$ whenever $e - jp \le i$ and $i+p < e$. For $m \ge n$ the term $a_m$ is the largest $j$ for which some $j$-th power ends at $m$.
+
+From here on the sequence never produces a $1$. Hence $a_m \ge 2$ for all $m \ge n$, and therefore a square ends at every $m \ge n$.
+
+\begin{lemma}\label{lem:repeat}
+For every $j \ge n$ there is an $i$ with $j - n \le i < j$ and $a_i = a_j$.
+\end{lemma}
+\begin{proof}
+We use induction on $j$. A square ends at $j+1$; let $p$ be its period. Then $a_{j-p} = a_j$. If $p \le n$ we are done. Otherwise $j - p \ge p - 1 \ge n$, and by induction there is an $i$ with $j-p-n \le i < j-p$ and $a_i = a_{j-p}$. The position $i$ lies in the first half of the square, so $a_{i+p} = a_i = a_j$, and $j - n \le i+p < j$.
+\end{proof}
+
+Consequently, if a letter does not occur in some $n$ consecutive positions, it never occurs afterwards. It also follows that the letters of the sequence are bounded.
+
+\section{Every window contains a 2}
+
+\begin{lemma}\label{lem:cubefree}
+There are arbitrarily large $e$ at which no cube ends.
+\end{lemma}
+\begin{proof}
+Suppose a cube ends at every $e \ge B$, where we may take $B \ge n$, and let $p(e)$ be the shortest period of such a cube. Let $M$ be an upper bound for the letters, so no power ending at a position $\ge n$ has exponent above $M$.
+
+First, if a cube of period $q$ ends at $e - p(e)$, then $q \ge p(e)$. Otherwise the periodicity of the cube of period $p(e)$ carries the cube of period $q$ forward by $p(e)$ positions, giving a cube of period $q$ ending at $e$.
+
+It follows that $p(e) \le B$ for all $e \ge B$. Indeed, if $e - p(e) \ge B$ then $p(e) \le p(e-p(e))$, and we use induction. If $e - p(e) < B$ then $3p(e) \le e < B + p(e)$.
+
+Now suppose that $p(e) \le P$ for all $e \ge A$. If $p(e) = P$ and $e \ge A + MP$, the first observation gives $p(e-P) = P$, then $p(e-2P) = P$, and so on. The cubes of period $P$ overlap and form a power of exponent $M+3$ ending at $e$, which is impossible. So $p(e) \le P - 1$ for all $e \ge A + MP$. Repeating this $P$ times leaves no possible period at all.
+\end{proof}
+
+\begin{lemma}\label{lem:two}
+Every $n$ consecutive positions, including those of the seed, contain a $2$.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:cubefree} there is a large $e$ at which no cube ends, so $a_e = 2$. If $n$ consecutive positions before $e$ contained no $2$, then by Lemma~\ref{lem:repeat} no $2$ would occur after them.
+\end{proof}
+
+\begin{lemma}\label{lem:high}
+Let $e \ge 2n$, let $j \ge 4$, and let a $j$-th power of period $p$ end at $e$. Then $jp < n$, and every letter of the power is at least $j-1$.
+\end{lemma}
+\begin{proof}
+Since $jp \le e$ and $j \ge 4$, we have $e - p \ge n$. At every position $i$ of the last copy, a $(j-1)$-st power of period $p$ ends at $i$, so $a_i \ge j-1$. By periodicity the same holds for every letter of the $j$-th power. These letters are at least $3$, so by Lemma~\ref{lem:two} there are fewer than $n$ of them.
+\end{proof}
+
+\begin{lemma}\label{lem:block}
+Let $b, c \ge 2n$ with $a_b = a_c = 2$, and suppose that the $\ell$ letters after position $b$ and the $\ell$ letters after position $c$ contain no $2$. Then $a_{b+1+i} = a_{c+1+i}$ for all $i < \ell$.
+\end{lemma}
+\begin{proof}
+Use induction on $i$. Both letters are at least $3$. Suppose that $a_{b+1+i} = j \ge 4$, and take a $j$-th power ending at $b+1+i$. By Lemma~\ref{lem:high} all its letters are at least $3$, so it starts after $b$. By induction the same letters follow position $c$, so a $j$-th power ends at $c+1+i$, and $a_{c+1+i} \ge j$. The same holds with $b$ and $c$ exchanged, and this forces equality.
+\end{proof}
+
+\section{Counting cubes}
+
+For $e \ge 3n$ let $d(e)$ be the distance back to the last $2$ before $e$. So $a_{e-d(e)} = 2$, there is no $2$ strictly between $e-d(e)$ and $e$, we have $1 \le d(e) \le n$, and $e - d(e) \ge 2n$. By Lemma~\ref{lem:block}, if $d(e) = d(f) = d$, then the last $d$ letters before $e$ and before $f$ agree.
+
+\begin{lemma}\label{lem:spacing}
+Let cubes of periods $p < q$ start at the same position $s$, with $s + 3p \ge 3n$ and $d = d(s+3p) \le p$. Then $3p \le 2q$.
+\end{lemma}
+\begin{proof}
+Suppose $2q < 3p$ and put $g = s+3p-d$. We show that a cube of period $q-p$ ends at $g$, which contradicts $a_g = 2$. Take $i$ with $g - 3(q-p) \le i$ and $i + (q-p) < g$. If $i < s+p$, then
+\[
+a_i = a_{i+q} = a_{i+q-p},
+\]
+using the period $q$ first and then the period $p$. If $i \ge s+p$, then
+\[
+a_i = a_{i-p} = a_{i-p+q},
+\]
+using $p$ first and then $q$.
+\end{proof}
+
+\begin{lemma}\label{lem:distinct}
+Under the hypotheses of Lemma~\ref{lem:spacing}, we have $d(s+3q) \ne d$.
+\end{lemma}
+\begin{proof}
+Suppose $d(s+3q) = d$. Put $e = s+q+3p-d$. The letter $a_e$ is a copy, at distance $q$, of $a_{s+3p-d} = 2$, so $a_e = 2$. We show that a cube of period $p$ ends at $e$, which is impossible. Take $i$ with $e - 3p \le i$ and $i + p < e$.
+
+If $i \ge s+q$, we use the periods $q$, $p$ and $q$ in turn:
+\[
+a_i = a_{i-q} = a_{i-q+p} = a_{i+p}.
+\]
+
+If $i < s+q$, write $i = s+q-d+t$ with $0 \le t < d$. Then
+\[
+a_i = a_{s+3q-d+t} = a_{s+3p-d+t} = a_{s+p-d+t} = a_{i+p}.
+\]
+The four equalities use, in turn, the cube of period $q$, the agreement of the last $d$ letters, the cube of period $p$, and the period $q$. Lemma~\ref{lem:spacing} guarantees that all the positions involved lie in the cubes used.
+\end{proof}
+
+\begin{lemma}\label{lem:cubes}
+For every $k$, at most $kn$ positions $e$ have a cube of period $p \ge n$ ending at $e$ and starting before $k$.
+\end{lemma}
+\begin{proof}
+Such an $e$ satisfies $e \ge 3n$. Label it by the pair $(s, d(e))$, where $s = e-3p$. There are at most $kn$ labels. Since $d(e) \le n \le p$, Lemma~\ref{lem:distinct} shows that two different positions cannot receive the same label.
+\end{proof}
+
+\section{Counting squares}
+
+Say that $e$ \emph{crosses} $m$ if every square ending at $e$ starts before $m$.
+
+\begin{lemma}\label{lem:parent}
+Let $e$ cross $m$, let a square of period $p$ end at $e$, and let $m \le e-p$. Then $e-p$ crosses $e-2p$.
+\end{lemma}
+\begin{proof}
+A square ending at $e-p$ and starting at or after $e-2p$ lies in the first half of the square at $e$. So it has a copy ending at $e$, which starts after $e-p \ge m$.
+\end{proof}
+
+\begin{lemma}\label{lem:mid}
+Let $e$ and $f$ both cross $m$, and let squares of periods $p$ and $q$ end at $e$ and $f$ with the same midpoint $t = e-p = f-q \ge 2m$. Then $e = f$.
+\end{lemma}
+\begin{proof}
+Suppose $p < q$. Since $e$ crosses $m$, we have $t - p < m \le t/2$, so $p > t/2$. As $q \le t$, this gives $q < 2p$. The two squares then give a square of period $q-p$ ending at $t$, because for the relevant $i$
+\[
+a_i = a_{i+q} = a_{i+q-p}.
+\]
+By Lemma~\ref{lem:parent} applied to $f$, this square starts before $t-q$. So $2(q-p) > q$, that is, $q > 2p$, a contradiction.
+\end{proof}
+
+\begin{lemma}\label{lem:squares}
+Let $k \ge n$ and $m \le k$. At most $2km$ positions $e \ge 2k$ cross $m$.
+\end{lemma}
+\begin{proof}
+Use induction on $m$. No $e \ge n$ crosses $0$, since a square ends there. Now consider positions crossing $m+1 \le k$. At most $2k$ of them lie in $[2k, 4k)$. If $e \ge 4k$, take a square of period $p$ ending at $e$ and put $t = e-p \ge 2k$. Since $e-2p \le m$, Lemma~\ref{lem:parent} shows that $t$ crosses $m$. By Lemma~\ref{lem:mid} different positions $e$ give different midpoints $t$. So there are at most $2km$ positions $e \ge 4k$.
+\end{proof}
+
+The proof shows slightly more: at most $2k(m-1)$ positions $e \ge 4k$ cross $m \ge 1$.
+
+\section{Proof of Theorem \ref{thm:main}}
+
+Let $e$ depend on the cut $k$. There are at most $3k$ such $e$ below $4k$. Let $e \ge 4k$ and consider the letter $a_e$. Every power of exponent $a_e$ ending at $e$ starts before $k$.
+
+If $a_e = 2$, then $e$ crosses $k$. By the remark after Lemma~\ref{lem:squares} there are at most $2k(k-1)$ such positions.
+
+If $a_e = 3$, there is a cube of some period $p$ ending at $e$ and starting before $k$. Then $3p > e-k \ge 3k$, so $p > k \ge n$. By Lemma~\ref{lem:cubes} there are at most $kn$ such positions.
+
+If $a_e \ge 4$, then Lemma~\ref{lem:high} says that the power has length less than $n$. It cannot reach from $e \ge 4k$ back beyond $k$. So there are no such positions.
+
+In total there are at most
+\[
+3k + 2k(k-1) + kn = (2k+n+1)k
+\]
+positions, and for $k = n$ this is $3n^2+n$. \qed
+
+\section{Formal verification}
+
+Theorem~\ref{thm:main} is checked twice, in Lean~4 (version 4.36.0, core library only) and in the Rocq Prover 9.1.0 (standard library only). In both developments the statement is \texttt{countReachBacks}. The Lean proof uses the standard axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. The Rocq proof uses no axioms. Neither contains an admitted step. The corollary follows from the theorem because a set with a bounded number of elements is finite.
+
+\section*{Acknowledgements}
+
+The approach builds on the author's research proposal on left extensions of curling sequences. The proofs and the text of this paper were developed with the assistance of AI systems (Claude, Anthropic; Codex, OpenAI). The main results were checked with the Lean~4 and Rocq proof assistants.
+
+\begin{thebibliography}{9}
+\bibitem{vdB}
+F.~J.~van de Bult, D.~C.~Gijswijt, J.~P.~Linderman, N.~J.~A.~Sloane and A.~R.~Wilks,
+\emph{A slow-growing sequence defined by an unusual recurrence},
+J.~Integer Sequences \textbf{10} (2007), Article 07.1.2.
+arXiv:\href{https://arxiv.org/abs/math/0602498}{math/0602498}.
+
+\bibitem{CS}
+B.~Chaffin and N.~J.~A.~Sloane,
+\emph{The curling number conjecture},
+preprint (2009--2013),
+arXiv:\href{https://arxiv.org/abs/0912.2382}{0912.2382}.
+
+\bibitem{CLSW}
+B.~Chaffin, J.~P.~Linderman, N.~J.~A.~Sloane and A.~R.~Wilks,
+\emph{On curling numbers of integer sequences},
+J.~Integer Sequences \textbf{16} (2013), Article 13.4.3.
+arXiv:\href{https://arxiv.org/abs/1212.6102}{1212.6102}.
+
+\bibitem{M}
+D.~Mukhi,
+\emph{Curling sequences over $\{2,3\}$ forget their start},
+preprint, 2026,
+\href{https://doi.org/10.5281/zenodo.25343428}{doi:10.5281/zenodo.25343428}.
+\end{thebibliography}
+\end{document}

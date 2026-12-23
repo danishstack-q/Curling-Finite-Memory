@@ -1,0 +1,9 @@
+*.olean
+*.vo
+*.vok
+*.vos
+*.glob
+*.aux
+.lia.cache
+build/
+.nia.cache
